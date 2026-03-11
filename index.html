@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SVU PT">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SVU PT — مرشد اختبار تحديد المستوى</title>
+<style>
+:root{
+  --bg:#0a0f1e;--bg2:#111827;--bg3:#1a2235;
+  --card:rgba(255,255,255,.05);--border:rgba(255,255,255,.09);
+  --text:#e2e8f0;--muted:#64748b;--muted2:#94a3b8;
+  --blue:#3b82f6;--indigo:#6366f1;--purple:#8b5cf6;
+  --green:#10b981;--red:#ef4444;--gold:#f59e0b;
+  --radius:14px;--rad-sm:9px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);direction:rtl;overflow-x:hidden}
+body{padding-bottom:76px}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:4px}
+
+.hdr{background:linear-gradient(135deg,#0a0f1e,#0d1b3e,#0f1e2a);padding:14px 16px 10px;text-align:center;border-bottom:1px solid rgba(99,102,241,.3);position:sticky;top:0;z-index:200}
+.hdr-sub{font-size:10px;color:#94a3b8;letter-spacing:3px;font-weight:700;margin-bottom:2px;text-transform:uppercase}
+.hdr-title{font-size:21px;font-weight:900;background:linear-gradient(135deg,#60a5fa,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-badge{font-size:11px;color:#f59e0b;margin-top:3px;font-weight:700;letter-spacing:.5px}
+
+.install-bar{display:none;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(59,130,246,.15),rgba(139,92,246,.15));border:1px solid rgba(99,102,241,.3);border-radius:12px;padding:10px 14px;margin:10px 12px 0}
+.install-bar.show{display:flex}
+.ib-btn{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit}
+.ib-text{flex:1;font-size:11px;color:#93c5fd}
+.ib-text strong{display:block;font-size:12px;margin-bottom:1px}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#0a0f1e;border-top:1px solid rgba(255,255,255,.08);display:flex;z-index:300;padding-bottom:env(safe-area-inset-bottom)}
+.nbtn{flex:1;padding:10px 2px 8px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+.nbtn .ni{font-size:18px;transition:transform .2s}
+.nbtn .nl{font-size:9px;color:var(--muted);font-weight:600;transition:color .2s}
+.nbtn.active .nl{color:#818cf8}
+.nbtn.active .ni{transform:scale(1.15)}
+.nbtn.off{opacity:.25;pointer-events:none}
+
+.tab{display:none;padding:12px}
+.tab.active{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.ctitle{font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:10px}
+
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.iitem{background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(139,92,246,.08));border:1px solid rgba(99,102,241,.2);border-radius:12px;padding:12px;text-align:center}
+.iicon{font-size:20px;margin-bottom:4px}
+.ival{font-size:12px;font-weight:700}
+.ilbl{font-size:10px;color:var(--muted2);margin-top:2px}
+
+.spills{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.spill{border-radius:12px;padding:12px 14px;border:2px solid}
+.spill-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.spill-pct{border-radius:20px;padding:2px 10px;font-size:12px;font-weight:800;color:#fff}
+.spill-txt{font-size:11px;color:#475569;line-height:1.4}
+
+.acc{margin-bottom:8px}
+.acc-btn{width:100%;text-align:right;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:12px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:inherit;color:var(--text);font-size:13px;font-weight:700;transition:all .2s}
+.acc-btn.open{background:rgba(99,102,241,.12);border-color:rgba(99,102,241,.3);border-radius:var(--rad-sm) var(--rad-sm) 0 0}
+.acc-icon{font-size:10px;transition:transform .3s;color:var(--muted2);flex-shrink:0;margin-right:8px}
+.acc-btn.open .acc-icon{transform:rotate(180deg)}
+.acc-body{background:rgba(0,0,0,.3);border:1px solid rgba(99,102,241,.2);border-top:none;border-radius:0 0 var(--rad-sm) var(--rad-sm);padding:14px;display:none}
+.acc-body.show{display:block}
+
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ttbl{width:100%;border-collapse:collapse;font-size:11px;min-width:360px}
+.ttbl th{padding:7px;text-align:right;color:#93c5fd;font-weight:700;border-bottom:1px solid rgba(99,102,241,.3);background:rgba(59,130,246,.15);white-space:nowrap}
+.ttbl td{padding:7px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top}
+.ttbl tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.tz{color:#60a5fa;font-weight:700;white-space:nowrap}
+.te{direction:ltr;text-align:left;font-family:'Courier New',monospace;color:#c4b5fd;font-size:10px}
+.tu{color:var(--muted2);font-size:10px}
+
+.rule{background:rgba(59,130,246,.07);border-right:3px solid var(--blue);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:12px;line-height:1.7}
+.rule.green{background:rgba(16,185,129,.07);border-color:var(--green)}
+.rule.purple{background:rgba(139,92,246,.07);border-color:var(--purple)}
+.rule.gold{background:rgba(245,158,11,.07);border-color:var(--gold)}
+.rule-title{font-weight:700;font-size:12px;color:#e2e8f0;margin-bottom:5px}
+.ex{direction:ltr;text-align:left;color:#a5b4fc;background:rgba(0,0,0,.3);border-radius:4px;padding:3px 8px;margin:3px 0;font-size:11px;font-style:italic}
+.ex-ar{color:var(--muted2);font-size:11px;text-align:right;direction:rtl;margin:4px 0}
+
+.gindex{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.gidx-btn{padding:5px 11px;border-radius:20px;border:1px solid rgba(99,102,241,.3);background:transparent;color:var(--muted2);font-size:10px;cursor:pointer;font-family:inherit;font-weight:600;transition:all .15s}
+.gidx-btn:hover{background:rgba(99,102,241,.15);color:#a5b4fc;border-color:rgba(99,102,241,.4)}
+
+.tmeta{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.timer-wrap{text-align:center;flex-shrink:0;min-width:60px}
+.timer{font-family:'Courier New',monospace;font-size:22px;font-weight:700;color:#60a5fa;line-height:1}
+.timer.warn{color:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.timer-lbl{font-size:9px;color:var(--muted);margin-top:2px}
+.prog-wrap{flex:1}
+.ptrack{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:5px}
+.pbar{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:3px;transition:width .4s}
+.pstat{font-size:10px;color:var(--muted2);display:flex;justify-content:space-between}
+
+.frow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fbtn{padding:5px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted2);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.fbtn.act{background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(139,92,246,.25));color:#c4b5fd;border-color:rgba(139,92,246,.4)}
+
+.qcard{border-radius:var(--radius);padding:13px;margin-bottom:11px;border:2px solid;transition:border-color .2s}
+.qcard.def{background:var(--card);border-color:var(--border)}
+.qcard.picked{background:rgba(99,102,241,.07);border-color:rgba(99,102,241,.35)}
+.qcard.ok{background:rgba(16,185,129,.08);border-color:var(--green)}
+.qcard.err{background:rgba(239,68,68,.08);border-color:var(--red)}
+.qhdr{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px}
+.qnum{min-width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:800;flex-shrink:0}
+.qmeta{font-size:10px;font-weight:700;margin-bottom:3px}
+.qtag{display:inline-block;padding:1px 7px;border-radius:20px;font-size:9px;font-weight:700;color:#fff;margin-left:4px}
+.qtext-en{direction:ltr;text-align:left;font-size:13px;font-weight:600;line-height:1.7;color:#f1f5f9;margin-bottom:4px}
+.qtrans{font-size:11px;color:var(--muted2);font-style:italic}
+.passage{background:rgba(255,255,255,.05);border-radius:8px;padding:10px;margin-bottom:10px;font-size:11px;line-height:1.8;color:#cbd5e1;direction:ltr;text-align:left;border-right:3px solid var(--indigo)}
+
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:#cbd5e1;transition:all .15s}
+.opt:active{transform:scale(.98)}
+.opt.cho{background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.4);color:#a5b4fc}
+.opt.right{background:rgba(16,185,129,.15);border-color:var(--green);color:#6ee7b7}
+.opt.wrong{background:rgba(239,68,68,.15);border-color:var(--red);color:#fca5a5}
+.oc{width:22px;height:22px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.ot{font-size:12px;direction:ltr;flex:1;line-height:1.4}
+
+.expbtn{margin-top:10px;background:none;border:1px solid rgba(245,158,11,.4);color:var(--gold);border-radius:6px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:inherit;width:100%;transition:all .2s}
+.expbox{margin-top:8px;background:rgba(245,158,11,.06);border-radius:8px;padding:10px;font-size:12px;color:#fde68a;line-height:1.7;border-right:3px solid var(--gold);display:none}
+.expbox.show{display:block}
+.exp-rule{color:#94a3b8;font-size:11px;direction:ltr;text-align:left;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+
+.btn-wrap{text-align:center;margin:14px 0}
+.btn{padding:13px 28px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;width:100%;max-width:340px;transition:all .2s;letter-spacing:.5px}
+.btn:active{transform:scale(.97)}
+.btn:disabled{background:rgba(255,255,255,.08)!important;color:#475569;cursor:not-allowed;transform:none}
+.btn-p{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff}
+.btn-g{background:linear-gradient(135deg,var(--green),#0d9488);color:#fff}
+.btn-o{background:rgba(99,102,241,.2);color:#a5b4fc;border:1px solid rgba(99,102,241,.3)}
+
+.res-hero{text-align:center;padding:22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px}
+.res-pct{font-size:58px;font-weight:900;line-height:1}
+.res-label{font-size:16px;font-weight:700;margin:8px 0 4px}
+.res-sub{font-size:12px;color:var(--muted2);margin-bottom:10px}
+.res-badge{display:inline-block;padding:6px 16px;border-radius:10px;font-size:12px;border:1px solid;font-weight:700}
+.sec-grid{display:grid;gap:8px;margin-bottom:10px}
+.sec-res{border-radius:12px;padding:12px 14px;border:2px solid}
+.sec-res-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sec-res-name{font-weight:700;font-size:13px}
+.sec-res-pct{font-size:22px;font-weight:900}
+.sec-bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:6px}
+.sec-bar-fill{height:100%;border-radius:2px}
+.tip{display:flex;gap:8px;padding:10px;background:rgba(255,255,255,.03);border-radius:8px;margin-bottom:8px;font-size:12px;color:var(--muted2);line-height:1.5}
+
+.vocab-search{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--text);font-family:inherit;outline:none;direction:ltr;margin-bottom:8px}
+.vocab-search::placeholder{color:var(--muted)}
+.vocab-search:focus{border-color:rgba(99,102,241,.5);background:rgba(99,102,241,.08)}
+.vtbl{width:100%;border-collapse:collapse;font-size:11px}
+.vtbl th{padding:8px 10px;text-align:right;background:rgba(99,102,241,.15);color:#93c5fd;font-weight:700;border-bottom:1px solid rgba(99,102,241,.2);position:sticky;top:0}
+.vtbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.vtbl tr:hover td{background:rgba(99,102,241,.05)}
+.vword{color:#a5b4fc;font-weight:600;font-family:'Courier New',monospace;direction:ltr}
+.vmean{color:var(--text)}
+
+.ritem{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.03);border-radius:10px;padding:10px 12px;margin-bottom:7px;border:1px solid rgba(255,255,255,.06)}
+.rnum{min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0}
+.rtitle{font-weight:700;font-size:13px;margin-bottom:2px}
+.rdetail{font-size:11px;color:var(--muted2);line-height:1.5}
+
+@media(min-width:480px){
+  .igrid{grid-template-columns:repeat(4,1fr)}
+  .sec-grid{grid-template-columns:repeat(3,1fr)}
+  .spills{flex-direction:row}
+}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-sub">الجامعة الافتراضية السورية · SVU</div>
+  <div class="hdr-title">مرشد اختبار تحديد المستوى PT</div>
+  <div class="hdr-badge">👑 APK SWE · Abu Noah</div>
+</div>
+<div class="install-bar" id="install-bar">
+  <div class="ib-text"><strong>📲 ثبّت كتطبيق مجاناً</strong><span>يعمل offline بدون إنترنت</span></div>
+  <button class="ib-btn" id="install-btn">تثبيت</button>
+</div>
+
+<!-- TAB HOME -->
+<div id="tab-home" class="tab active">
+  <div class="igrid">
+    <div class="iitem"><div class="iicon">⏱️</div><div class="ival">75 دقيقة</div><div class="ilbl">مدة الاختبار</div></div>
+    <div class="iitem"><div class="iicon">📝</div><div class="ival">اختيار متعدد</div><div class="ilbl">نوع الأسئلة</div></div>
+    <div class="iitem"><div class="iicon">📈</div><div class="ival">متدرجة</div><div class="ilbl">الصعوبة</div></div>
+    <div class="iitem"><div class="iicon">🎯</div><div class="ival">5 مستويات</div><div class="ilbl">نتائج محتملة</div></div>
+  </div>
+  <div class="spills">
+    <div class="spill" style="background:#eff6ff;border-color:#bfdbfe">
+      <div class="spill-hdr"><span style="font-weight:800;color:#1d4ed8;font-size:13px">📐 القواعد</span><span class="spill-pct" style="background:#2563eb">35%</span></div>
+      <div class="spill-txt">الأزمنة · Passive Voice · Conditionals · Modals · بنية الجملة</div>
+    </div>
+    <div class="spill" style="background:#f5f3ff;border-color:#ddd6fe">
+      <div class="spill-hdr"><span style="font-weight:800;color:#6d28d9;font-size:13px">📖 المفردات</span><span class="spill-pct" style="background:#7c3aed">30%</span></div>
+      <div class="spill-txt">مترادفات · متضادات · السياق · مفردات أكاديمية</div>
+    </div>
+    <div class="spill" style="background:#ecfdf5;border-color:#a7f3d0">
+      <div class="spill-hdr"><span style="font-weight:800;color:#065f46;font-size:13px">📄 القراءة والاستيعاب</span><span class="spill-pct" style="background:#059669">35%</span></div>
+      <div class="spill-txt">الفكرة الرئيسية · التفاصيل · الاستنتاج · المرجع الضمني</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">🏆 المطلوب بالأولوية</div>
+    <div id="req-list"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">⏰ جدول الأزمنة الجوهري</div>
+    <div class="scroll-x"><table class="ttbl" id="tense-mini"></table></div>
+  </div>
+  <div class="btn-wrap"><button class="btn btn-p" onclick="goTab('test');startExam()">🚀 ابدأ النموذج التدريبي</button></div>
+  <div class="btn-wrap" style="margin-top:-6px"><button class="btn btn-o" onclick="goTab('grammar')">📚 مراجعة القواعد أولاً</button></div>
+</div>
+
+<!-- TAB GRAMMAR -->
+<div id="tab-grammar" class="tab">
+  <div class="gindex" id="gindex"></div>
+  <div id="grammar-sections"></div>
+</div>
+
+<!-- TAB TEST -->
+<div id="tab-test" class="tab">
+  <div class="tmeta">
+    <div class="timer-wrap">
+      <div class="timer" id="timerEl">00:00</div>
+      <div class="timer-lbl">الوقت</div>
+    </div>
+    <div class="prog-wrap">
+      <div class="ptrack"><div class="pbar" id="pbarEl" style="width:0%"></div></div>
+      <div class="pstat"><span id="ptxtEl">0 / 0</span><span id="pscore"></span></div>
+    </div>
+  </div>
+  <div class="frow" id="frow"></div>
+  <div id="qcontainer"></div>
+  <div class="btn-wrap">
+    <button class="btn btn-g" id="submitBtn" onclick="submitExam()" disabled>أجب على جميع الأسئلة أولاً</button>
+  </div>
+</div>
+
+<!-- TAB VOCAB -->
+<div id="tab-vocab" class="tab">
+  <input class="vocab-search" id="vsearch" type="text" placeholder="Search word... ابحث عن كلمة" oninput="filterVocab(this.value)">
+  <div style="font-size:11px;color:var(--muted2);margin-bottom:8px" id="vcount"></div>
+  <div class="scroll-x">
+    <table class="vtbl"><thead><tr><th>الكلمة</th><th>المعنى</th></tr></thead><tbody id="vtbody"></tbody></table>
+  </div>
+</div>
+
+<!-- TAB RESULTS -->
+<div id="tab-results" class="tab">
+  <div class="res-hero">
+    <div class="res-pct" id="rpct"></div>
+    <div class="res-label" id="rlabel"></div>
+    <div class="res-sub" id="rsub"></div>
+    <div class="res-badge" id="rbadge"></div>
+  </div>
+  <div class="sec-grid" id="sec-grid"></div>
+  <div class="card"><div class="ctitle">💡 نصائح مخصصة</div><div id="tips"></div></div>
+  <div class="btn-wrap"><button class="btn btn-p" onclick="resetExam()">🔄 حاول مرة أخرى</button></div>
+</div>
+
+<nav class="bnav">
+  <button class="nbtn active" id="nav-home" onclick="goTab('home')"><span class="ni">🏠</span><span class="nl">الرئيسية</span></button>
+  <button class="nbtn" id="nav-grammar" onclick="goTab('grammar')"><span class="ni">📚</span><span class="nl">القواعد</span></button>
+  <button class="nbtn" id="nav-test" onclick="goTab('test')"><span class="ni">✏️</span><span class="nl">النموذج</span></button>
+  <button class="nbtn" id="nav-vocab" onclick="goTab('vocab')"><span class="ni">📖</span><span class="nl">المفردات</span></button>
+  <button class="nbtn off" id="nav-results" onclick="goTab('results')"><span class="ni">📊</span><span class="nl">نتائجي</span></button>
+</nav>
+
+<script>
+// ── DATA ──
+const REQS=[
+  {n:1,c:"#ef4444",a:"الأزمنة – Tenses",d:"جميع أزمنة الحاضر والماضي والمستقبل + الشرطيات الثلاثة"},
+  {n:2,c:"#f97316",a:"المفردات – Vocabulary",d:"مفردات أكاديمية، مترادفات، متضادات، الكلمة في سياقها"},
+  {n:3,c:"#eab308",a:"القراءة – Reading Comp.",d:"الفكرة الرئيسية، التفاصيل، الاستنتاج"},
+  {n:4,c:"#22c55e",a:"المبني للمجهول – Passive Voice",d:"في جميع الأزمنة — شائع جداً"},
+  {n:5,c:"#3b82f6",a:"بنية الجملة – Sentence Structure",d:"ترتيب الكلمات، الجمل الشرطية"},
+  {n:6,c:"#8b5cf6",a:"أفعال المودل – Modal Verbs",d:"can/could · will/would · may/might · must/should"},
+  {n:7,c:"#ec4899",a:"حروف الجر – Prepositions",d:"in/on/at/by/with/for/of في السياق الصحيح"},
+  {n:8,c:"#14b8a6",a:"أدوات الربط – Connectors",d:"however · therefore · although · despite · neither…nor"},
+];
+const TENSES_MINI=[
+  ["Present Simple","She works every day.","حقائق وعادات"],
+  ["Present Continuous","He is working now.","أحداث جارية الآن"],
+  ["Present Perfect","I have finished it.","ماضٍ له أثر حاضر"],
+  ["Past Simple","They went yesterday.","حدث محدد في الماضي"],
+  ["Past Continuous","She was studying.","كان مستمراً في الماضي"],
+  ["Past Perfect","He had left before I came.","قبل حدث آخر في الماضي"],
+  ["Future Simple","We will call you.","قرار / وعد / تنبؤ"],
+  ["Future Perfect","I will have done it by noon.","يكتمل قبل وقت مستقبلي"],
+  ["2nd Conditional","If I had time, I would help.","فرضي غير واقعي"],
+  ["3rd Conditional","If she had studied, she would have passed.","ندم على الماضي"],
+];
+const GRAMMAR=[
+{id:"pos",title:"أقسام الكلام – Parts of Speech",icon:"🔤",secs:[
+{h:"الاسم – Noun",html:`<div class="rule"><div class="rule-title">أسماء معدودة (Countable) — لها مفرد وجمع</div>
+<div class="ex">a book → books | a child → children | a man → men | a woman → women</div>
+<div class="rule-title" style="margin-top:8px">أسماء غير معدودة (Uncountable) — لا تُجمع</div>
+<div class="ex">water, money, information, advice, furniture, news, knowledge</div>
+<div class="rule-title" style="margin-top:8px">قواعد الجمع</div>
+<div class="ex">+ s: books | + es: buses, boxes | y→ies: baby→babies | f→ves: leaf→leaves | oo→ee: foot→feet</div></div>`},
+{h:"أداة التعريف – Articles (a / an / the)",html:`<div class="rule green">
+<div class="rule-title">a — قبل اسم نكرة يبدأ بحرف ساكن</div>
+<div class="ex">a book · a car · a university (يُنطق yu-)</div>
+<div class="rule-title" style="margin-top:6px">an — قبل اسم نكرة يبدأ بصوت متحرك</div>
+<div class="ex">an apple · an hour (H صامتة) · an umbrella · an honest man</div>
+<div class="rule-title" style="margin-top:6px">the — للتعريف أو الشيء الوحيد من نوعه</div>
+<div class="ex">the sun, the moon, the river, the book I bought yesterday</div></div>`},
+{h:"الصفة – Adjective + المقارنة",html:`<div class="rule purple">
+<div class="rule-title">المقارنة (Comparative) والتفضيل (Superlative)</div>
+<div class="ex">1 مقطع: nice→nicer→the nicest | big→bigger→the biggest</div>
+<div class="ex">2+ مقطع: beautiful→more beautiful→the most beautiful</div>
+<div class="ex">صفات شاذة: good/well→better→the best | bad→worse→the worst | far→farther→the farthest | little→less→the least | many/much→more→the most</div>
+<div class="ex-ar">⚠️ -ed صفة = شعور داخلي (I'm bored) | -ing صفة = مسبب (It's boring)</div>
+<div class="ex">tired/disappointed/amazed ← يصف شعورك</div>
+<div class="ex">tiring/disappointing/amazing ← يصف الشيء المسبب للشعور</div></div>`},
+{h:"الحال – Adverb",html:`<div class="rule">
+<div class="rule-title">تكوين الحال: صفة + ly</div>
+<div class="ex">quick→quickly | careful→carefully | happy→happily | true→truly</div>
+<div class="ex">Irregular: good→well | fast→fast | hard→hard | late→late</div>
+<div class="rule-title" style="margin-top:6px">مواضع الحال</div>
+<div class="ex">She speaks clearly. | He works very hard. | I rarely eat meat.</div></div>`},
+{h:"حروف الجر – Prepositions",html:`<div class="rule gold">
+<div class="ex">in: the box / January / 2025 / the morning / a city</div>
+<div class="ex">on: the table / Monday / the 5th / the bus / TV</div>
+<div class="ex">at: home / 3 o'clock / night / the station / work</div>
+<div class="ex">by: car / 5pm / the door / Ahmed (كاتب) / means of</div>
+<div class="ex">for: two hours / me / sale / a reason</div>
+<div class="ex">of: a cup of tea / the top of the building / afraid of</div>
+<div class="ex">with: a knife / me / pleasure / deal with</div>
+<div class="ex">تعبيرات شائعة: responsible for | interested in | good at | depend on | consist of | result in | result from</div></div>`},
+]},
+{id:"tenses",title:"الأزمنة – Tenses",icon:"⏰",secs:[
+{h:"أزمنة الحاضر – Present Tenses",html:`<div class="scroll-x"><table class="ttbl"><thead><tr><th>الزمن</th><th>التكوين</th><th>مثال</th><th>الكلمات الدلالية</th></tr></thead><tbody>
+<tr><td class="tz">Simple</td><td class="te">S + V(s)</td><td class="te">She works daily.</td><td class="tu">always, usually, often, sometimes, never, every day</td></tr>
+<tr><td class="tz">Continuous</td><td class="te">S + am/is/are + Ving</td><td class="te">He is working now.</td><td class="tu">now, at the moment, currently, right now, today</td></tr>
+<tr><td class="tz">Perfect</td><td class="te">S + have/has + V3</td><td class="te">I have finished.</td><td class="tu">already, just, yet, since, for, ever, never, recently</td></tr>
+<tr><td class="tz">Perf.Cont.</td><td class="te">S + have/has been + Ving</td><td class="te">She has been working for 2h.</td><td class="tu">for, since, all day/morning</td></tr>
+</tbody></table></div>`},
+{h:"أزمنة الماضي – Past Tenses",html:`<div class="scroll-x"><table class="ttbl"><thead><tr><th>الزمن</th><th>التكوين</th><th>مثال</th><th>الكلمات الدلالية</th></tr></thead><tbody>
+<tr><td class="tz">Simple</td><td class="te">S + V2 / V-ed</td><td class="te">She worked yesterday.</td><td class="tu">yesterday, last week, ago, in 2020, then</td></tr>
+<tr><td class="tz">Continuous</td><td class="te">S + was/were + Ving</td><td class="te">She was working at 8pm.</td><td class="tu">while, when, at that time, all day</td></tr>
+<tr><td class="tz">Perfect</td><td class="te">S + had + V3</td><td class="te">He had left before I came.</td><td class="tu">before, after, by the time, already, just, never</td></tr>
+<tr><td class="tz">Perf.Cont.</td><td class="te">S + had been + Ving</td><td class="te">She had been crying when I arrived.</td><td class="tu">for, since (قبل حدث ماضٍ)</td></tr>
+</tbody></table></div>`},
+{h:"أزمنة المستقبل – Future Tenses",html:`<div class="scroll-x"><table class="ttbl"><thead><tr><th>الزمن</th><th>التكوين</th><th>الاستخدام</th></tr></thead><tbody>
+<tr><td class="tz">Simple (will)</td><td class="te">will + V</td><td class="tu">قرار فوري، وعد، تنبؤ</td></tr>
+<tr><td class="tz">going to</td><td class="te">am/is/are going to + V</td><td class="tu">خطة مقصودة، دليل واضح</td></tr>
+<tr><td class="tz">Continuous</td><td class="te">will be + Ving</td><td class="tu">حدث مستمر في وقت مستقبلي</td></tr>
+<tr><td class="tz">Perfect</td><td class="te">will have + V3</td><td class="tu">by + مستقبل → يكتمل قبله</td></tr>
+</tbody></table></div>
+<div class="rule gold" style="margin-top:8px"><div class="rule-title">قاعدة By + Time الذهبية</div>
+<div class="ex">By + ماضٍ → Past Perfect: By 2020, he had graduated.</div>
+<div class="ex">By + مستقبل → Future Perfect: By 2030, I will have graduated.</div></div>`},
+{h:"الجمل الشرطية – Conditionals (الأهم)",html:`<div class="rule green">
+<div class="rule-title">الشرط الأول – Real Future (If + Present → will)</div>
+<div class="ex">If it rains, I will stay home.</div>
+</div>
+<div class="rule" style="margin-top:8px"><div class="rule-title">الشرط الثاني – Unreal Now (If + Past Simple → would + V)</div>
+<div class="ex">If I had time, I would help you.</div>
+<div class="ex">If I were you, I would apologize. (were مع جميع الضمائر)</div>
+<div class="ex-ar">يُعبّر عن موقف افتراضي الآن أو في المستقبل</div></div>
+<div class="rule purple" style="margin-top:8px"><div class="rule-title">الشرط الثالث – Unreal Past (If + Past Perfect → would have + V3)</div>
+<div class="ex">If she had studied, she would have passed.</div>
+<div class="ex-ar">يُستخدم للندم على شيء في الماضي</div></div>
+<div class="rule gold" style="margin-top:8px"><div class="rule-title">I wish / If only</div>
+<div class="ex">I wish + Past Simple → تمني في الحاضر: I wish I could fly.</div>
+<div class="ex">I wish + Past Perfect → ندم في الماضي: I wish I had studied harder.</div>
+<div class="ex">If only he would stop! → موقف مزعج تريد تغييره</div></div>`},
+]},
+{id:"modals",title:"أفعال المودل – Modal Verbs",icon:"🔵",secs:[
+{h:"جدول أفعال المودل الكامل",html:`<div class="scroll-x"><table class="ttbl"><thead><tr><th>الفعل</th><th>المعنى</th><th>مثال</th></tr></thead><tbody>
+<tr><td class="tz">can</td><td class="tu">قدرة / إذن</td><td class="te">I can speak three languages.</td></tr>
+<tr><td class="tz">could</td><td class="tu">قدرة ماضية / طلب مؤدب</td><td class="te">Could you help me, please?</td></tr>
+<tr><td class="tz">will</td><td class="tu">قرار فوري / وعد</td><td class="te">I will call you back.</td></tr>
+<tr><td class="tz">would</td><td class="tu">طلب مؤدب / عادة ماضية</td><td class="te">Would you like some tea?</td></tr>
+<tr><td class="tz">may</td><td class="tu">إذن / احتمال قوي</td><td class="te">May I come in? · It may rain.</td></tr>
+<tr><td class="tz">might</td><td class="tu">احتمال أضعف</td><td class="te">It might rain later.</td></tr>
+<tr><td class="tz">must</td><td class="tu">إلزام / استنتاج قوي</td><td class="te">You must wear a seatbelt.</td></tr>
+<tr><td class="tz">mustn't</td><td class="tu">حظر / منع</td><td class="te">You mustn't smoke here.</td></tr>
+<tr><td class="tz">don't have to</td><td class="tu">ليس إلزامياً</td><td class="te">You don't have to come.</td></tr>
+<tr><td class="tz">should</td><td class="tu">نصيحة / توقع</td><td class="te">You should see a doctor.</td></tr>
+</tbody></table></div>`},
+{h:"الصيغة التامة للمودل – Modal + have + V3",html:`<div class="rule">
+<div class="rule-title">تُعبّر عن شيء حدث أو كان يجب أن يحدث أو لم يحدث في الماضي</div>
+<div class="ex">should have + V3: كان يجب أن... (لوم/ندم)</div>
+<div class="ex">You should have studied. → كان يجب أن تدرس</div>
+<div class="ex">must have + V3: لا بد أنه... (استنتاج)</div>
+<div class="ex">He must have forgotten. → لا بد أنه نسي</div>
+<div class="ex">could have + V3: كان بإمكانه... (إمكانية لم تحدث)</div>
+<div class="ex">could have told me → كان بإمكانك إخباري</div>
+<div class="ex">can't have + V3: لا يمكن أن يكون... (رفض احتمال)</div>
+<div class="ex">She can't have done it. → لا يمكن أن تكون قد فعلتها</div></div>`},
+{h:"Would rather / Had better",html:`<div class="rule green">
+<div class="rule-title">would rather + bare V (تفضيل)</div>
+<div class="ex">I'd rather stay home. (بدون to)</div>
+<div class="ex">I'd rather you stayed. (+ subject + past simple للآخرين)</div>
+<div class="rule-title" style="margin-top:6px">had better + bare V (تحذير / نصيحة قوية)</div>
+<div class="ex">You had better see a doctor. → يُنصح بشدة أن تذهب للطبيب</div>
+<div class="ex">You had better not be late. (النفي: had better not)</div></div>`},
+]},
+{id:"passive",title:"المبني للمجهول – Passive Voice",icon:"🔄",secs:[
+{h:"قاعدة التحويل للمجهول",html:`<div class="rule"><div class="rule-title">المفعول به يصبح فاعلاً + be (بالشكل المناسب) + V3</div>
+<div class="ex">Active: Tom eats the cheese. → Passive: The cheese is eaten (by Tom).</div></div>
+<div class="scroll-x" style="margin-top:8px"><table class="ttbl"><thead><tr><th>الزمن</th><th>المجهول</th></tr></thead><tbody>
+<tr><td class="tz">Present Simple</td><td class="te">is/are + V3</td></tr>
+<tr><td class="tz">Present Continuous</td><td class="te">is/are + being + V3</td></tr>
+<tr><td class="tz">Present Perfect</td><td class="te">have/has + been + V3</td></tr>
+<tr><td class="tz">Past Simple</td><td class="te">was/were + V3</td></tr>
+<tr><td class="tz">Past Continuous</td><td class="te">was/were + being + V3</td></tr>
+<tr><td class="tz">Past Perfect</td><td class="te">had + been + V3</td></tr>
+<tr><td class="tz">Future Simple</td><td class="te">will + be + V3</td></tr>
+<tr><td class="tz">Modal</td><td class="te">modal + be + V3</td></tr>
+</tbody></table></div>`},
+{h:"Have/Get + Object + V3 (Causative)",html:`<div class="rule gold">
+<div class="rule-title">Have/Get + مفعول به + V3 = تطلب من شخص آخر أن يفعل شيئاً لك</div>
+<div class="ex">I had my tooth extracted. → أخرجت ضرسي (عند طبيب الأسنان)</div>
+<div class="ex">She got her hair cut. → قصّت شعرها (عند الحلاق)</div>
+<div class="ex">I want to get my kitchen painted. → أريد طلاء مطبخي</div></div>`},
+{h:"Reporting Verbs (بنية المبني للمجهول للإخبار)",html:`<div class="rule purple">
+<div class="rule-title">Subject + is/are + believed/thought/said + to + V</div>
+<div class="ex">People believe he is in his forties.</div>
+<div class="ex">→ He is believed to be in his forties. ✓</div>
+<div class="ex">→ It is believed that he is in his forties. ✓</div>
+<div class="ex">The robbers are thought to have escaped.</div></div>`},
+]},
+{id:"conjunctions",title:"أدوات الربط – Conjunctions",icon:"🔗",secs:[
+{h:"Coordinating + Correlative",html:`<div class="rule">
+<div class="rule-title">FANBOYS: For, And, Nor, But, Or, Yet, So</div>
+<div class="ex">I was tired, but I finished the work.</div>
+<div class="ex">She didn't call, nor did she write.</div></div>
+<div class="rule green" style="margin-top:8px">
+<div class="rule-title">Correlative Conjunctions (متلازمة)</div>
+<div class="ex">both...and: Both the students and the teacher were present.</div>
+<div class="ex">either...or: Either you study, or you fail.</div>
+<div class="ex">neither...nor: Neither he nor she knows the answer.</div>
+<div class="ex">not only...but also: She is not only smart but also hardworking.</div></div>`},
+{h:"Despite / Although / However",html:`<div class="rule gold">
+<div class="rule-title">⚠️ هذا الفرق من أكثر ما يخطئ فيه الطلاب</div>
+<div class="ex">although + جملة كاملة: Although it was raining, we went out.</div>
+<div class="ex">despite / in spite of + noun/Ving: Despite the rain, we went out.</div>
+<div class="ex">despite of ← خطأ شائع! الصحيح: despite (بدون of)</div>
+<div class="ex">however: يأتي في بداية جملة مستقلة: I was tired. However, I finished.</div></div>`},
+{h:"Subordinating Conjunctions",html:`<div class="rule purple">
+<div class="ex">because / since / as → لأن</div>
+<div class="ex">if / unless → إذا / ما لم</div>
+<div class="ex">when / while / as / after / before → ظروف زمنية</div>
+<div class="ex">whenever → كلما | wherever → أينما | whatever → مهما</div>
+<div class="ex">In case + present simple → في حال (احتياطاً)</div>
+<div class="ex">Put on your raincoat in case it rains.</div></div>`},
+]},
+{id:"gerund",title:"Gerund / Infinitive",icon:"📌",secs:[
+{h:"أفعال + Gerund (فعل+ing)",html:`<div class="rule">
+<div class="rule-title">هذه الأفعال تتبعها دائماً صيغة الـ Gerund</div>
+<div class="ex">avoid, enjoy, finish, suggest, recommend, mind, deny, miss, practice, keep, consider</div>
+<div class="ex">I enjoy swimming. · She avoids eating fast food. · He denied stealing.</div>
+<div class="ex">regret + Ving = ندم على فعل ماضٍ: She regretted having got married.</div></div>`},
+{h:"أفعال + Infinitive (to + V)",html:`<div class="rule green">
+<div class="ex">want, need, decide, agree, refuse, plan, hope, expect, promise, manage, afford</div>
+<div class="ex">She decided to leave. · He refused to help. · I hope to see you.</div>
+<div class="ex">regret + to say/inform = أسف لإخبارك بشيء الآن</div></div>`},
+{h:"Make / Let / Have + bare infinitive",html:`<div class="rule purple">
+<div class="rule-title">make/let/have + object + bare infinitive (بدون to)</div>
+<div class="ex">She made him repeat the lesson. (أجبرته)</div>
+<div class="ex">Let me help you. · Have the students sit down.</div>
+<div class="rule-title" style="margin-top:6px">would rather + bare V</div>
+<div class="ex">I would rather stay home. (بدون to)</div>
+<div class="ex">I'd rather you stayed at home with me. (+ subject + past simple)</div></div>`},
+]},
+{id:"reported",title:"الكلام المنقول – Reported Speech",icon:"💬",secs:[
+{h:"قواعد التحويل",html:`<div class="rule"><div class="rule-title">الأزمنة تتراجع خطوة للوراء عند النقل</div>
+<div class="scroll-x"><table class="ttbl"><thead><tr><th>المباشر</th><th>غير المباشر</th></tr></thead><tbody>
+<tr><td class="te">Present Simple</td><td class="te">Past Simple</td></tr>
+<tr><td class="te">Present Continuous</td><td class="te">Past Continuous</td></tr>
+<tr><td class="te">Present Perfect</td><td class="te">Past Perfect</td></tr>
+<tr><td class="te">will</td><td class="te">would</td></tr>
+<tr><td class="te">can</td><td class="te">could</td></tr>
+<tr><td class="te">may</td><td class="te">might</td></tr>
+</tbody></table></div>
+<div class="ex" style="margin-top:8px">Ali: "I will be late." → Ali said that he would be late.</div></div>`},
+{h:"الأسئلة في الكلام المنقول",html:`<div class="rule green">
+<div class="rule-title">السؤال المنقول يصبح جملة إخبارية (ترتيب عادي)</div>
+<div class="ex">When do you wake up? → Can you tell me when you wake up?</div>
+<div class="ex">Where does he live? → I don't know where he lives.</div>
+<div class="ex">Do you know what he is talking about? ✓</div>
+<div class="ex-ar">⚠️ لا نُقلب الفعل والفاعل في الأسئلة المنقولة</div></div>`},
+]},
+];
+
+// ── QUESTIONS ──
+const SECS_DATA=[
+  {id:"grammar",n:"القواعد",i:"📐",c:"#3b82f6",bg:"rgba(59,130,246,.12)",bd:"rgba(59,130,246,.3)"},
+  {id:"vocabulary",n:"المفردات",i:"📖",c:"#8b5cf6",bg:"rgba(139,92,246,.12)",bd:"rgba(139,92,246,.3)"},
+  {id:"reading",n:"القراءة",i:"📄",c:"#10b981",bg:"rgba(16,185,129,.12)",bd:"rgba(16,185,129,.3)"},
+];
+const QS=[
+{s:"grammar",cat:"Tenses",
+ q:"If I continue reading 50 pages every day, by the end of the month I _____ 8,000 pages.",
+ tr:"إذا واصلت قراءة 50 صفحة يومياً، بنهاية الشهر سأكون قد قرأت 8000 صفحة.",
+ o:["will read","am going to read","will be reading","will have read"],a:3,
+ exp:"By + مستقبل → Future Perfect (will have + V3). يُستخدم للتعبير عن حدث سيكتمل قبل وقت محدد في المستقبل.",
+ rule:"by + future time → will have + V3"},
+{s:"grammar",cat:"Conditionals – 2nd",
+ q:"She wouldn't be helping you if she _____ your sister.",
+ tr:"لم تكن لتساعدك لو لم تكن أختك.",
+ o:["wouldn't be","wouldn't have been","isn't","weren't"],a:3,
+ exp:"الشرط الثاني (غير واقعي في الحاضر): If + Past Simple → would. نستخدم were لجميع الضمائر مع if.",
+ rule:"2nd Conditional: If + were/past simple → would + V"},
+{s:"grammar",cat:"Modals – Wish",
+ q:"I wish I _____ come to the zoo with you next weekend, but I'm going to be busy.",
+ tr:"أتمنى لو أستطيع المجيء معك نهاية الأسبوع، لكنني سأكون مشغولاً.",
+ o:["could","would","had","will"],a:0,
+ exp:"I wish + could + V للتعبير عن تمني متعلق بالمستقبل (قدرة متمناة). 'would' تُعبّر عن رغبة الآخرين.",
+ rule:"I wish + could (future wish) | I wish + had + V3 (past regret)"},
+{s:"grammar",cat:"Passive – Causative",
+ q:"I must go to the doctor and _____ before I go on holiday.",
+ tr:"يجب أن أذهب للطبيب وأفحص ضغط دمي قبل السفر.",
+ o:["test my blood pressure","have my blood pressure tested","have tested my blood pressure","get to test my blood pressure"],a:1,
+ exp:"Have/get + مفعول به + V3 = خدمة تطلبها من شخص آخر. الطبيب هو من يقيس الضغط وليس أنت.",
+ rule:"have/get + object + V3 (causative): service done by someone else"},
+{s:"grammar",cat:"Conjunctions",
+ q:"_____ everything she said, I won't forgive her.",
+ tr:"بغض النظر عن كل ما قالته، لن أسامحها.",
+ o:["Despite of","Although","In spite of","However"],a:2,
+ exp:"In spite of + اسم أو Ving. (Despite of خطأ شائع — بدون of). Although + جملة كاملة. هنا 'everything she said' اسم فنستخدم In spite of.",
+ rule:"in spite of / despite + noun/Ving | although + full clause | despite of ← WRONG"},
+{s:"grammar",cat:"Gerund vs Infinitive",
+ q:"She regretted _____.",
+ tr:"هي ندمت على الزواج.",
+ o:["get married","to get married","having got married","to have got married"],a:2,
+ exp:"Regret + Ving = ندم على شيء فعلته في الماضي. Regret + to = أسف لإخبارك بشيء الآن (regret to inform).",
+ rule:"regret + Ving (past action) | regret + to + V (informing someone now)"},
+{s:"grammar",cat:"Perfect Modals",
+ q:"The weather was very hot the whole time. We _____ a month later when it's cooler.",
+ tr:"كان الطقس حاراً طوال الوقت. كان يجب أن نذهب بعد شهر حين يبرد.",
+ o:["shouldn't have gone","should have gone","must have gone","can't have gone"],a:1,
+ exp:"Should have + V3 = كان يجب أن... (لوم أو ندم على شيء لم يحدث في الماضي). Must have = استنتاج.",
+ rule:"should have + V3 = لوم / ندم على الماضي"},
+{s:"grammar",cat:"Would rather",
+ q:"I'd rather _____ for me at the station.",
+ tr:"أفضل لو انتظرتني في المحطة.",
+ o:["you waited","you wait","you to wait","you waiting"],a:0,
+ exp:"Would rather + subject + past simple (للتعبير عن تفضيل فعل شخص آخر في الحاضر/المستقبل).",
+ rule:"would rather + subject + past simple (present/future preference for others)"},
+{s:"grammar",cat:"Reported Speech",
+ q:"The robbers _____ have escaped.",
+ tr:"يُعتقد أن اللصوص قد هربوا.",
+ o:["are thought that they","it's thought that they","are thought to","are thought that"],a:2,
+ exp:"Subject + is/are + thought/believed/said + to + V. هذه بنية المبني للمجهول للإخبار.",
+ rule:"S + is believed/thought/said + to + V (reporting passive)"},
+{s:"grammar",cat:"Present Perfect vs Continuous",
+ q:"_____ Peter? I _____ for him all morning.",
+ tr:"هل رأيت بيتر؟ كنت أبحث عنه طوال الصباح.",
+ o:["Have you been seeing / have looked","Have you seen / 've been looking","Have you been seen / have been looking","Have you seing / 've looked"],a:1,
+ exp:"Have you seen = حاضر تام للسؤال عن حدث. I've been looking = حاضر تام مستمر لشيء بدأ ماضياً ومستمر حتى الآن.",
+ rule:"Present Perfect (single event) vs Present Perfect Continuous (ongoing action)"},
+{s:"grammar",cat:"Adjective Endings -ed/-ing",
+ q:"My parents were very _____. I expected they would buy me a better present.",
+ tr:"كان والداي محبِطَين جداً (شعرت بالإحباط منهم).",
+ o:["disappointing","disappointed","disappoint","disappointingly"],a:1,
+ exp:"-ed = يصف شعور الشخص الداخلي (disappointed = أنا محبط). -ing = يصف المسبب للشعور (disappointing = شيء يُحبط).",
+ rule:"-ed = how you feel | -ing = what causes the feeling"},
+{s:"grammar",cat:"Such / So",
+ q:"It was awesome to get _____ good response from the audience.",
+ tr:"كان رائعاً الحصول على استجابة جيدة كهذه من الجمهور.",
+ o:["so much","such","such a","so"],a:2,
+ exp:"such a + صفة + اسم مفرد معدود. such + صفة + جمع أو غير معدود. so + صفة فقط (بدون اسم).",
+ rule:"such a + adj + singular noun | such + adj + plural | so + adj (no noun)"},
+// VOCABULARY
+{s:"vocabulary",cat:"Synonyms – Vocabulary",
+ q:"The new line of trains ——— all the suburbs to the city center.",
+ tr:"يربط خط القطار الجديد جميع الضواحي بمركز المدينة.",
+ o:["Refer","Connect","Conduct","Conclude"],a:1,
+ exp:"Connect = يربط/يوصل. Refer = يشير. Conduct = يُجري. Conclude = يستنتج/ينهي.",
+ rule:"connect = to join or link together"},
+{s:"vocabulary",cat:"Vocabulary in Context",
+ q:"We do not have adequate information to make a decision. 'Adequate' means _____.",
+ tr:"ليس لدينا معلومات كافية لاتخاذ قرار. كلمة 'adequate' تعني...",
+ o:["healthy","enough","easy","wealthy"],a:1,
+ exp:"Adequate = كافٍ/وافٍ. المرادفات: sufficient, enough. يمكن استنتاجه من السياق: 'كافية لاتخاذ قرار'.",
+ rule:"adequate = sufficient = enough = كافٍ"},
+{s:"vocabulary",cat:"Vocabulary",
+ q:"If you were a more ———— person, you would not have left me waiting for an hour.",
+ tr:"لو كنت شخصاً أكثر مراعاةً للآخرين، لما تركتني أنتظر ساعة.",
+ o:["Kind","Considerate","Polite","Humorous"],a:1,
+ exp:"Considerate = مراعٍ لمشاعر الآخرين ويضعهم في الاعتبار. Polite = مهذب (بشكل عام). Kind = طيب.",
+ rule:"considerate = thoughtful about others' feelings"},
+{s:"vocabulary",cat:"Adverb Formation",
+ q:"Her condition is improving _____.",
+ tr:"حالتها تتحسن بثبات / بشكل منتظم.",
+ o:["Steadly","Steady","Steadily","Steadiness"],a:2,
+ exp:"الفعل يتبعه حال (adverb) لا صفة. Steady (صفة) → Steadily (حال). قاعدة: y → ily.",
+ rule:"adjective + ly → adverb (steady → steadily, easy → easily, heavy → heavily)"},
+{s:"vocabulary",cat:"Prepositions",
+ q:"Put on your raincoat ———— it rains.",
+ tr:"ارتدِ معطف المطر احتياطاً في حال أمطرت.",
+ o:["Because","In any case","In case","For"],a:2,
+ exp:"In case = في حال / احتياطاً لاحتمال مستقبلي. Because = لأن (يصف سبباً وقع فعلاً).",
+ rule:"in case + present simple (احتياط) | because + reason (سبب)"},
+{s:"vocabulary",cat:"Vocabulary",
+ q:"The poet had written several ———- before completing the final version.",
+ tr:"كان الشاعر قد كتب عدة مسودات قبل إتمام النسخة النهائية.",
+ o:["Originals","Novels","Drafts","Rehearsals"],a:2,
+ exp:"Drafts = مسودات / نسخ أولية. Originals = النسخ الأصلية. Novels = روايات. Rehearsals = بروفات.",
+ rule:"draft = preliminary version (مسودة)"},
+{s:"vocabulary",cat:"Modals – Preference",
+ q:"He ———- live in the country than in the city.",
+ tr:"يفضل العيش في الريف على المدينة.",
+ o:["Had better","Prefers","Would rather","Likes better to"],a:2,
+ exp:"Would rather + bare infinitive (بدون to) = يفضل. Had better = تحذير. Prefers يأتي مع to أو -ing.",
+ rule:"would rather + bare infinitive (no 'to')"},
+// READING
+{s:"reading",cat:"Main Idea",
+ p:"Artificial intelligence (AI) is transforming industries at an unprecedented pace. While some experts celebrate its potential to solve complex problems—from climate change to medical diagnosis—others warn of significant risks, including job displacement and algorithmic bias. The key challenge for policymakers is to harness AI's benefits while mitigating its negative effects through thoughtful regulation.",
+ q:"What is the main idea of this passage?",
+ tr:"ما الفكرة الرئيسية لهذه الفقرة؟",
+ o:["الذكاء الاصطناعي مفيد فقط للمجتمع","يحمل فرصاً وتحديات تستوجب تنظيماً مدروساً","يجب إيقاف تطوير الذكاء الاصطناعي","إزاحة الوظائف هي القلق الوحيد"],a:1,
+ exp:"النص يذكر الفوائد والمخاطر معاً ويطالب بتنظيم مدروس — هذه هي الفكرة الجوهرية التي تجمع كل عناصر الفقرة.",
+ rule:"الفكرة الرئيسية: تجمع كل عناصر الفقرة. ابحث في الجملة الأولى أو الأخيرة"},
+{s:"reading",cat:"Detail / NOT mentioned",
+ p:"Cloud computing has revolutionized how businesses store and process data. Instead of maintaining expensive on-site servers, companies can now rent computing resources on demand. This shift has reduced costs, improved scalability, and enabled remote work capabilities. However, concerns about data security and privacy remain significant obstacles.",
+ q:"Which of the following is NOT mentioned as a benefit of cloud computing?",
+ tr:"أي مما يلي لم يُذكر كميزة للحوسبة السحابية؟",
+ o:["تكلفة أقل","تحسين أمن البيانات","مرونة أعلى","دعم العمل عن بُعد"],a:1,
+ exp:"أمن البيانات مذكور كـ 'concern' (مخاوف/عقبة) وليس كميزة! المزايا: تكلفة أقل، مرونة، دعم العمل عن بُعد.",
+ rule:"كلمات NOT/except/but تشير للنقيض. However/but = تناقض مع الفكرة السابقة"},
+{s:"reading",cat:"Inference / استنتاج",
+ p:"Machine learning refers to algorithms that improve through experience. Unlike traditional software where rules are explicitly programmed, ML systems identify patterns in data and adjust their behavior accordingly. This makes them effective for image recognition and natural language processing.",
+ q:"What can be inferred about traditional software?",
+ tr:"ماذا يمكن استنتاجه عن البرمجيات التقليدية من هذا النص؟",
+ o:["تستخدم أنماط البيانات لاتخاذ القرارات","تتبع قواعد مكتوبة مسبقاً بدلاً من التعلم","أكثر فعالية من تعلم الآلة","متخصصة في التعرف على الصور"],a:1,
+ exp:"'Unlike traditional software where rules are explicitly programmed' — كلمة Unlike تُشير للعكس. التقليدية = قواعد مبرمجة مسبقاً ≠ التعلم من البيانات.",
+ rule:"الاستنتاج: unlike/however/but/instead تُشير للمقارنة. الضمني = عكس ما يُذكر عن الشيء الآخر"},
+{s:"reading",cat:"Reference / مرجع الضمير",
+ p:"One of the best techniques I can think of is to read an English-language newspaper regularly. This will allow you to 'kill two birds with one stone' — well, actually, three 'birds': increase your vocabulary, improve your reading skills, and learn something about how to write.",
+ q:"What does 'This' refer to in 'This will allow you...'?",
+ tr:"إلى ماذا يُشير الضمير 'This' في 'This will allow you...'؟",
+ o:["best techniques","read an English-language newspaper regularly","increase your vocabulary","how to write"],a:1,
+ exp:"الضمير 'This' يُشير إلى أقرب فكرة قبله = 'read an English-language newspaper regularly'.",
+ rule:"الضمائر (this/that/they/it) تُشير للأقرب قبلها. ابحث عن آخر اسم أو فكرة قبل الضمير"},
+];
+
+const VOCAB=[
+["Abundant","وفير / كثير"],["Adequate","كافٍ / وافٍ"],["Affluent","ميسور / غني"],["Aggressive","عدواني"],
+["Ambitious","طموح"],["Amiable","ودود / طيب الخلق"],["Appalling","مروّع / فظيع"],
+["Apprentice","متدرب / مبتدئ لدى معلم"],["Astonishing","مذهل / صادم"],
+["Bizarre","غريب / شاذ"],["Breakthrough","اكتشاف رائد"],["Brevity","إيجاز / قصر"],
+["Candid","صريح / صادق"],["Capable","قادر على"],["Chaos","فوضى"],
+["Coherent","متسق / منطقي"],["Collaborate","يتعاون"],["Compelling","مقنع / جذاب"],
+["Comprehensive","شامل / متكامل"],["Concise","مختصر / موجز"],["Conducive","مساعد / ملائم"],
+["Considerate","مراعٍ لمشاعر الآخرين"],["Constructive","بناء / مفيد"],["Controversial","مثير للجدل"],
+["Conventional","تقليدي / معتاد"],["Convey","ينقل / يُوصل فكرة"],["Crucial","بالغ الأهمية"],
+["Dedicate","يكرس / يُخصص"],["Deficient","ناقص / غير كافٍ"],["Deliberate","متعمد / مقصود"],
+["Demonstrate","يُثبت / يُظهر"],["Depict","يُصوّر / يصف"],["Derive","يستخلص من"],
+["Detrimental","ضار / مؤذٍ"],["Diligent","مجتهد / دؤوب"],["Disclose","يُفصح / يكشف"],
+["Distinct","متميز / واضح"],["Dominant","مسيطر / سائد"],["Draft","مسودة / نسخة أولية"],
+["Eloquent","فصيح / بليغ"],["Emerge","يبرز / يظهر"],["Empirical","تجريبي / مبني على الدليل"],
+["Enhance","يُعزز / يُحسّن"],["Enormous","ضخم / هائل"],["Establish","يُؤسس / يثبت"],
+["Evaluate","يُقيّم"],["Excessive","مفرط / زائد"],["Exemplify","يضرب مثلاً / يُوضح"],
+["Explicit","صريح / واضح"],["Facilitate","يُيسّر / يُسهّل"],["Feasible","ممكن التطبيق"],
+["Fluctuate","يتذبذب / يتقلب"],["Fundamental","أساسي / جوهري"],["Genuine","حقيقي / أصيل"],
+["Groundbreaking","رائد / ثوري"],["Hazardous","خطير"],["Hesitate","يتردد"],
+["Hypothesis","فرضية / نظرية"],["Implement","ينفّذ / يُطبّق"],["Imply","يُلمّح / يُفهم ضمناً"],
+["Inadequate","غير كافٍ / قاصر"],["Inevitable","حتمي / لا مفرّ منه"],["Innovative","مبتكر"],
+["Insight","فهم عميق / بصيرة"],["Integrity","نزاهة / أمانة"],["Ironic","ساخر / متناقض"],
+["Legitimate","مشروع / قانوني"],["Logical","منطقي"],["Lucid","واضح / مفهوم"],
+["Mandatory","إلزامي"],["Mediocre","متوسط / عادي"],["Meticulous","دقيق جداً / متأنٍّ"],
+["Minimize","يُقلل إلى أدنى حد"],["Objective","موضوعي / غير متحيز"],["Obsolete","قديم / منتهي الصلاحية"],
+["Obvious","واضح / جليّ"],["Optimistic","متفائل"],["Outline","مخطط / يُلخّص"],
+["Perceive","يُدرك / يرى"],["Persistent","مُثابر / مُصرّ"],["Plausible","معقول / محتمل"],
+["Plentiful","وفير (= abundant) ≠ scarce"],["Preliminary","تمهيدي / أولي"],["Profound","عميق / جوهري"],
+["Prominent","بارز / مشهور"],["Pursue","يسعى إلى"],["Rational","عقلاني / منطقي"],
+["Reinforce","يُعزز / يُقوّي"],["Relevant","ذو صلة / ملائم"],["Reluctant","مُتردد / غير راغب"],
+["Remedy","علاج / يُعالج"],["Rigorous","صارم / دقيق"],["Scarce","نادر / شحيح ≠ abundant"],
+["Skeptical","مُتشكك / مُرتاب"],["Significant","مهم / بارز"],["Straightforward","مباشر / سهل"],
+["Subsequent","لاحق / تالٍ"],["Substantial","كبير / جوهري"],["Subtle","دقيق / خفي"],
+["Supersede","يحلّ محل / يُلغي"],["Suppress","يقمع / يكبت"],["Sustainable","مستدام"],
+["Tentative","مؤقت / غير مؤكد"],["Thorough","شامل / متأنٍّ"],["Transition","تحول / انتقال"],
+["Transparent","شفاف / واضح ≠ opaque"],["Opaque","معتم / غير شفاف"],["Trivial","تافه / بسيط"],
+["Unanimous","بالإجماع"],["Undermine","يُقوّض / يُضعف"],["Unprecedented","غير مسبوق"],
+["Valid","صالح / معتمد"],["Versatile","متعدد المواهب / مرن"],["Vulnerable","عُرضة للخطر"],
+["Withstand","يُقاوم / يتحمل"],["Convoluted","معقد / ملتوٍ"],["Revamp","يجدد / يعيد هيكلة"],
+["Lucrative","مربح / ذو عائد مادي"],["Volatile","متقلب / متفجر / سريع التغير"],
+["Resilient","مرن / قادر على التعافي"],["Diligent","مجتهد / دؤوب"],["Elaborate","يُفصّل / معقد ومتقن"],
+["Concede","يُقرّ / يُسلّم بـ"],["Ambiguous","غامض / متعدد التفسير"],["Imminent","وشيك / قادم"],
+["Coherent","منسجم / متماسك"],["Paramount","بالغ الأهمية / الأول"],["Scrutiny","تدقيق / فحص دقيق"],
+["Benevolent","خيّر / محسن"],["Alleviate","يُخفف / يُقلل"],["Concise","مختصر"],["Elaborate","مفصّل / معقد"],
+];
+
+// ── STATE ──
+let sel={},submitted=false,filter="all",timerInt=null,secs=0,expState={};
+
+// ── INIT ──
+(function init(){
+  // Requirements
+  const rl=document.getElementById("req-list");
+  REQS.forEach(r=>{
+    rl.innerHTML+=`<div class="ritem"><div class="rnum" style="background:${r.c}">${r.n}</div><div><div class="rtitle">${r.a}</div><div class="rdetail">${r.d}</div></div></div>`;
+  });
+  // Tense table
+  const tb=document.getElementById("tense-mini");
+  tb.innerHTML=`<thead><tr><th>الزمن</th><th>مثال</th><th>الاستخدام</th></tr></thead><tbody>`;
+  TENSES_MINI.forEach(([t,e,u])=>{tb.innerHTML+=`<tr><td class="tz">${t}</td><td class="te">${e}</td><td class="tu">${u}</td></tr>`;});
+  tb.innerHTML+="</tbody>";
+  // Grammar
+  buildGrammarIndex();buildGrammarSections();
+  // Test
+  buildFilters();renderQs();
+  // Vocab
+  renderVocab(VOCAB);
+  // PWA
+  registerSW();setupPWA();
+})();
+
+function buildGrammarIndex(){
+  const gi=document.getElementById("gindex");
+  GRAMMAR.forEach(g=>{
+    gi.innerHTML+=`<button class="gidx-btn" onclick="scrollToGrammar('gs-${g.id}')">${g.icon} ${g.title.split("–")[0].trim()}</button>`;
+  });
+}
+function buildGrammarSections(){
+  const gs=document.getElementById("grammar-sections");
+  GRAMMAR.forEach(g=>{
+    let inner="";
+    g.secs.forEach((s,i)=>{
+      inner+=`<div class="acc"><button class="acc-btn${i===0?" open":""}" onclick="toggleAcc(this)"><span>${s.h}</span><span class="acc-icon">▼</span></button><div class="acc-body${i===0?" show":""}">${s.html}</div></div>`;
+    });
+    gs.innerHTML+=`<div id="gs-${g.id}" class="card" style="margin-bottom:12px"><div class="ctitle">${g.icon} ${g.title}</div>${inner}</div>`;
+  });
+}
+function toggleAcc(btn){
+  const body=btn.nextElementSibling;
+  const open=btn.classList.toggle("open");
+  body.classList.toggle("show",open);
+}
+function scrollToGrammar(id){
+  goTab("grammar");
+  setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"}),150);
+}
+
+let vocabAll=VOCAB;
+function renderVocab(data){
+  const tb=document.getElementById("vtbody");
+  tb.innerHTML=data.map(([w,m])=>`<tr><td class="vword">${w}</td><td class="vmean">${m}</td></tr>`).join("");
+  document.getElementById("vcount").textContent=`${data.length} كلمة / word`;
+}
+function filterVocab(q){
+  if(!q){renderVocab(vocabAll);return;}
+  const lq=q.toLowerCase();
+  renderVocab(vocabAll.filter(([w,m])=>w.toLowerCase().includes(lq)||m.includes(q)));
+}
+
+function buildFilters(){
+  const fr=document.getElementById("frow");
+  fr.innerHTML=`<button class="fbtn act" id="fb-all" onclick="setFilter('all',this)">الكل (${QS.length})</button>`;
+  SECS_DATA.forEach(s=>{
+    const c=QS.filter(q=>q.s===s.id).length;
+    fr.innerHTML+=`<button class="fbtn" id="fb-${s.id}" onclick="setFilter('${s.id}',this)">${s.i} ${s.n} (${c})</button>`;
+  });
+}
+function setFilter(f,btn){
+  filter=f;
+  document.querySelectorAll(".fbtn").forEach(b=>b.classList.remove("act"));
+  btn.classList.add("act");
+  renderQs();
+}
+function getFiltered(){return filter==="all"?QS:QS.filter(q=>q.s===filter);}
+
+function renderQs(){
+  const fq=getFiltered(),con=document.getElementById("qcontainer");
+  con.innerHTML="";
+  fq.forEach((q,fi)=>{
+    const gi=QS.indexOf(q);
+    const sec=SECS_DATA.find(s=>s.id===q.s)||SECS_DATA[0];
+    const chosen=sel[gi];
+    const isOk=submitted&&chosen===q.a;
+    const isErr=submitted&&chosen!==undefined&&chosen!==q.a;
+    const cls=submitted?(isOk?"ok":isErr?"err":"def"):(chosen!==undefined?"picked":"def");
+    const passH=q.p?`<div class="passage" style="border-color:${sec.c}">${q.p}</div>`:"";
+    let optsH="";
+    q.o.forEach((o,oi)=>{
+      let oc=submitted?(oi===q.a?"right":(oi===chosen&&chosen!==q.a?"wrong":"")):(oi===chosen?"cho":"");
+      const lbl=submitted?(oi===q.a?"✓":(oi===chosen&&oi!==q.a?"✗":String.fromCharCode(65+oi))):String.fromCharCode(65+oi);
+      optsH+=`<div class="opt ${oc}" onclick="pick(${gi},${oi})"><div class="oc">${lbl}</div><div class="ot">${o}</div></div>`;
+    });
+    const expH=submitted?`<button class="expbtn" onclick="toggleExp(${gi})">${expState[gi]?"▲ إخفاء":"▼ إظهار الشرح والقاعدة"}</button><div class="expbox${expState[gi]?" show":""}" id="eb-${gi}">📌 ${q.exp}<div class="exp-rule">📏 ${q.rule}</div></div>`:"";
+    con.innerHTML+=`<div class="qcard ${cls}" id="qc-${gi}">
+      <div class="qhdr">
+        <div class="qnum" style="background:${sec.c}">${fi+1}</div>
+        <div style="flex:1">
+          <div class="qmeta" style="color:${sec.c}"><span class="qtag" style="background:${sec.c}">${sec.n}</span><span style="color:var(--muted2);font-size:10px">${q.cat}</span></div>
+          ${passH}<div class="qtext-en">${q.q}</div>
+          <div class="qtrans">🔤 ${q.tr}</div>
+        </div>
+      </div>
+      <div class="opts">${optsH}</div>${expH}</div>`;
+  });
+  updateProg();
+}
+function pick(gi,oi){
+  if(submitted)return;
+  sel[gi]=oi;
+  const qc=document.getElementById(`qc-${gi}`);
+  if(qc){qc.className="qcard picked";qc.querySelectorAll(".opt").forEach((o,x)=>{o.className="opt"+(x===oi?" cho":"");});}
+  updateProg();
+}
+function toggleExp(gi){
+  expState[gi]=!expState[gi];
+  const b=document.getElementById(`eb-${gi}`);
+  if(b)b.className="expbox"+(expState[gi]?" show":"");
+  const btn=b?.previousElementSibling;
+  if(btn)btn.textContent=expState[gi]?"▲ إخفاء":"▼ إظهار الشرح والقاعدة";
+}
+function updateProg(){
+  const answered=QS.filter((q,i)=>sel[i]!==undefined).length;
+  const total=QS.length;
+  document.getElementById("pbarEl").style.width=(total?answered/total*100:0)+"%";
+  document.getElementById("ptxtEl").textContent=answered+" / "+total;
+  const allDone=QS.every((q,i)=>sel[i]!==undefined);
+  const sb=document.getElementById("submitBtn");
+  sb.disabled=!allDone;
+  sb.textContent=allDone?"✅ سلّم الإجابات":`أجب على ${total-answered} سؤال متبقي`;
+}
+
+function startExam(){
+  if(timerInt)return;
+  secs=0;
+  timerInt=setInterval(()=>{
+    secs++;
+    const m=String(Math.floor(secs/60)).padStart(2,"0"),s=String(secs%60).padStart(2,"0");
+    const el=document.getElementById("timerEl");
+    if(el){el.textContent=m+":"+s;el.className="timer"+(secs>4200?" warn":"");}
+  },1000);
+}
+function stopTimer(){clearInterval(timerInt);timerInt=null;}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+
+function submitExam(){
+  submitted=true;stopTimer();
+  filter="all";buildFilters();renderQs();
+  buildResults();
+  document.getElementById("nav-results").classList.remove("off");
+  goTab("results");
+}
+function buildResults(){
+  const total=QS.length,ok=QS.filter((q,i)=>sel[i]===q.a).length;
+  const pct=Math.round(ok/total*100),pass=pct>=60;
+  const pe=document.getElementById("rpct");
+  pe.textContent=pct+"%";
+  pe.style.cssText=`font-size:58px;font-weight:900;line-height:1;background:linear-gradient(135deg,${pass?"#10b981,#059669":"#ef4444,#dc2626"});-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text`;
+  document.getElementById("rlabel").textContent=pct>=80?"🏆 ممتاز!":pct>=60?"✅ جيد جداً":"📚 تحتاج مزيداً من التدريب";
+  document.getElementById("rsub").textContent=ok+" / "+total+" إجابة صحيحة · الوقت: "+fmt(secs);
+  const bd=document.getElementById("rbadge");
+  bd.textContent=pct>=80?"مستوى 3–5 متوقع":pct>=60?"مستوى 2–3 متوقع":"مستوى 1–2 متوقع";
+  bd.style.cssText=pass?"background:rgba(16,185,129,.15);border-color:#10b981;color:#6ee7b7":"background:rgba(239,68,68,.15);border-color:#ef4444;color:#fca5a5";
+  const sg=document.getElementById("sec-grid");sg.innerHTML="";
+  const tips=document.getElementById("tips");tips.innerHTML="";
+  const tipTxt={grammar:"راجع جدول الأزمنة والشرطيات وتدرّب على Passive Voice وأفعال المودل يومياً.",vocabulary:"تعلّم 10 كلمات أكاديمية يومياً وادرس المترادفات والمتضادات.",reading:"اقرأ نصوصاً تقنية قصيرة وتدرّب على الفكرة الرئيسية والاستنتاج."};
+  SECS_DATA.forEach(s=>{
+    const sq=QS.filter(q=>q.s===s.id);
+    const sc=sq.filter(q=>sel[QS.indexOf(q)]===q.a).length;
+    const sp=sq.length?Math.round(sc/sq.length*100):0,spass=sp>=60;
+    sg.innerHTML+=`<div class="sec-res" style="background:${s.bg};border-color:${spass?s.c:"#ef4444"}">
+      <div class="sec-res-hdr"><div class="sec-res-name" style="color:${s.c}">${s.i} ${s.n}</div><div style="font-size:11px;color:var(--muted2)">${sc}/${sq.length}</div></div>
+      <div class="sec-res-pct" style="color:${spass?s.c:"#ef4444"}">${sp}%</div>
+      <div class="sec-bar"><div class="sec-bar-fill" style="width:${sp}%;background:${s.c}"></div></div></div>`;
+    if(sp<80)tips.innerHTML+=`<div class="tip"><span>${s.i}</span><div><span style="color:var(--red);font-weight:700">${s.n} (${sp}%): </span>${tipTxt[s.id]}</div></div>`;
+  });
+  if(!tips.innerHTML)tips.innerHTML=`<div class="tip" style="color:#6ee7b7">🎉 أداء رائع! استمر في المراجعة قبل الاختبار الفعلي.</div>`;
+}
+function resetExam(){
+  sel={};submitted=false;expState={};secs=0;filter="all";stopTimer();
+  const el=document.getElementById("timerEl");if(el)el.textContent="00:00";
+  document.getElementById("nav-results").classList.add("off");
+  buildFilters();renderQs();goTab("test");startExam();
+}
+
+function goTab(name){
+  if(name==="results"&&!submitted)return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".nbtn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+name).classList.add("active");
+  document.getElementById("nav-"+name)?.classList.add("active");
+  window.scrollTo(0,0);
+}
+
+let deferredPrompt=null;
+function setupPWA(){
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("install-bar").classList.add("show");});
+  document.getElementById("install-btn").addEventListener("click",async()=>{
+    if(!deferredPrompt)return;deferredPrompt.prompt();
+    const{outcome}=await deferredPrompt.userChoice;
+    if(outcome==="accepted")document.getElementById("install-bar").classList.remove("show");
+    deferredPrompt=null;
+  });
+  window.addEventListener("appinstalled",()=>document.getElementById("install-bar").classList.remove("show"));
+}
+function registerSW(){
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
